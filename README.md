@@ -34,6 +34,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 每次成功提交都会生成新的任务 ID。即使沿用相同的 `X-Request-Id`，再次发送创建请求也可能触发第二次模型调用。已取得任务 ID 时，轮询超时后应使用该 ID 重试查询。
 
+查询响应中的 `data.usage` 累计该任务各次执行已上报的 Token 用量。`inputTokens` 和 `outputTokens` 分别统计输入和输出，`totalTokens` 是两者之和。例如两次轮询的总数从 120 增至 150，期间新增的是 30。模型未提供用量的执行不会增加计数，因此总数为 0 也可能表示用量缺失。
+
 ## 取消任务
 
 调用 `POST /api/v1/tasks/{taskId}/cancel` 后，先检查响应中的业务码 `code`。成功时 `code` 为 `0`，`data.status` 表示任务的最终状态。待执行或执行中的任务取消成功后返回 `CANCELLED`。如果任务已经进入 `SUCCEEDED`、`FAILED` 或 `CANCELLED`，重复取消会返回已有状态。任务不存在时，业务码为 `20006`。
