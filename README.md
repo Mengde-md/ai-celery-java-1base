@@ -34,6 +34,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 每次成功提交都会生成新的任务 ID。即使沿用相同的 `X-Request-Id`，再次发送创建请求也可能触发第二次模型调用。已取得任务 ID 时，轮询超时后应使用该 ID 重试查询。
 
+提交时，`options.maxOutputTokens` 接受 1–8000 的整数。省略 `options` 或其中的 `maxOutputTokens` 时，服务会将上限 `2000` 随任务保存。DeepSeek 任务可选填 `options.temperature`，范围为 0–2。提交 OpenAI 任务时请省略 `temperature`，有值时服务会返回 `UNSUPPORTED_OPTION`。
+
 查询响应中的 `data.usage` 累计该任务各次执行已上报的 Token 用量。`inputTokens` 和 `outputTokens` 分别统计输入和输出，`totalTokens` 是两者之和。例如两次轮询的总数从 120 增至 150，期间新增的是 30。模型未提供用量的执行不会增加计数，因此总数为 0 也可能表示用量缺失。
 
 ## 取消任务
