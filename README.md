@@ -30,6 +30,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 ## 提交与查询任务
 
+首次接入时可用 `GET /api/site-access` 检查当前会话。若 `required` 为 `true` 且 `granted` 为 `false`，请向 `POST /api/site-access` 提交包含字符串字段 `code` 的 JSON，保存响应设置的 Cookie，并在后续请求中携带。查询任务收到 HTTP 401 和 `SITE_ACCESS_REQUIRED` 时，重新验证后用原任务 ID 继续查询即可。
+
 `POST /api/v1/tasks` 成功后，服务已保存任务。客户端应保存响应中的 `data.taskId`，使用 `GET /api/v1/tasks/{taskId}` 轮询，直到状态变为 `SUCCEEDED`、`FAILED` 或 `CANCELLED`。
 
 提交前请检查提示词长度。`input.prompt` 必填且不能全为空白，最多 60,000 个 UTF-16 代码单元。`input.systemPrompt` 可省略，最多 10,000 个。接口在去除首尾空白前校验长度，浏览器端可用字符串的 `length` 预检，例如 `"😀".length` 为 2。
