@@ -28,6 +28,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 访问码通过 APP_ACCESS_CODE 注入。空访问码会关闭接口的访问码校验，部署时应提供强访问码。
 
+访问码验证成功后，服务签发有效期为 8 小时的 `cd_site_access` Cookie。轮询任务不会延长有效期。长时间运行的客户端应保存任务 ID，以便会话到期后重新验证并继续查询。
+
 ## 提交与查询任务
 
 首次接入时可用 `GET /api/site-access` 检查当前会话。若 `required` 为 `true` 且 `granted` 为 `false`，请向 `POST /api/site-access` 提交包含字符串字段 `code` 的 JSON，保存响应设置的 Cookie，并在后续请求中携带。查询任务收到 HTTP 401 和 `SITE_ACCESS_REQUIRED` 时，重新验证后用原任务 ID 继续查询即可。
