@@ -36,6 +36,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 `POST /api/v1/tasks` 成功后，服务已保存任务。客户端应保存响应中的 `data.taskId`，使用 `GET /api/v1/tasks/{taskId}` 轮询，直到状态变为 `SUCCEEDED`、`FAILED` 或 `CANCELLED`。
 
+查询时先检查业务码 `code`。若返回 `20006`（任务不存在），请停止轮询，核对任务 ID 是否来自创建响应的 `data.taskId`，并确认提交和查询指向同一环境。`FAILED` 表示已找到任务但执行失败，两种情况应分别处理。
+
 提交前请检查提示词长度。`input.prompt` 必填且不能全为空白，最多 60,000 个 UTF-16 代码单元。`input.systemPrompt` 可省略，最多 10,000 个。接口在去除首尾空白前校验长度，浏览器端可用字符串的 `length` 预检，例如 `"😀".length` 为 2。
 
 轮询时依据 `data.status` 决定是否继续等待。任务进入 `SUCCEEDED` 时，可从 `data.result.text` 读取生成内容，从 `data.result.finishReason` 查看结束原因。执行失败后若仍可重试，任务可能回到 `PENDING`，同时在 `data.error` 保留最近一次错误。
