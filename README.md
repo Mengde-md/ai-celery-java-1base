@@ -32,6 +32,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 ## 提交与查询任务
 
+创建任务时，请在请求体顶层填写 `"type": "ai.generate"`。服务端按原字符串精确匹配，`AI.GENERATE` 或末尾带空格的值都会触发 `UNSUPPORTED_TASK_TYPE`。遇到此错误时，先修正类型再提交。
+
 首次接入时可用 `GET /api/site-access` 检查当前会话。若 `required` 为 `true` 且 `granted` 为 `false`，请向 `POST /api/site-access` 提交包含字符串字段 `code` 的 JSON，保存响应设置的 Cookie，并在后续请求中携带。查询任务收到 HTTP 401 和 `SITE_ACCESS_REQUIRED` 时，重新验证后用原任务 ID 继续查询即可。
 
 `POST /api/v1/tasks` 成功后，服务已保存任务。客户端应保存响应中的 `data.taskId`，使用 `GET /api/v1/tasks/{taskId}` 轮询，直到状态变为 `SUCCEEDED`、`FAILED` 或 `CANCELLED`。
