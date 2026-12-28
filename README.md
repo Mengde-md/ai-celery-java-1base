@@ -44,6 +44,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 轮询时依据 `data.status` 决定是否继续等待。任务进入 `SUCCEEDED` 时，可从 `data.result.text` 读取生成内容，从 `data.result.finishReason` 查看结束原因。执行失败后若仍可重试，任务可能回到 `PENDING`，同时在 `data.error` 保留最近一次错误。
 
+保存任务时，服务对 `input.prompt` 调用 Java 的 `trim()`。例如，`"  写摘要  "` 会保存为 `"写摘要"`。如果首行缩进有意义，可将代码放在提示词内部的代码块中。`input.systemPrompt` 为空白时按未提供处理，有正文时保留原文。
+
 每次成功提交都会生成新的任务 ID。即使沿用相同的 `X-Request-Id`，再次发送创建请求也可能触发第二次模型调用。已取得任务 ID 时，轮询超时后应使用该 ID 重试查询。
 
 提交时，`options.maxOutputTokens` 接受 1–8000 的整数。省略 `options` 或其中的 `maxOutputTokens` 时，服务会将上限 `2000` 随任务保存。DeepSeek 任务可选填 `options.temperature`，范围为 0–2。提交 OpenAI 任务时请省略 `temperature`，有值时服务会返回 `UNSUPPORTED_OPTION`。
