@@ -32,6 +32,8 @@ Java / Spring Boot 不会自动加载 .env，需要在启动进程的环境变�
 
 ## 提交与查询任务
 
+客户端应先检查 HTTP 状态，再检查响应体的 `code`。任务接口即使返回 HTTP 200，也可能包含业务错误。只有 `code` 为 `0` 时才读取 `data` 中的任务字段。业务错误响应的 `data` 为 `null`，此时可记录 `code` 和 `msg`，避免直接访问 `data.taskId` 导致二次报错。
+
 创建任务时，请在请求体顶层填写 `"type": "ai.generate"`。服务端按原字符串精确匹配，`AI.GENERATE` 或末尾带空格的值都会触发 `UNSUPPORTED_TASK_TYPE`。遇到此错误时，先修正类型再提交。
 
 首次接入时可用 `GET /api/site-access` 检查当前会话。若 `required` 为 `true` 且 `granted` 为 `false`，请向 `POST /api/site-access` 提交包含字符串字段 `code` 的 JSON，保存响应设置的 Cookie，并在后续请求中携带。查询任务收到 HTTP 401 和 `SITE_ACCESS_REQUIRED` 时，重新验证后用原任务 ID 继续查询即可。
